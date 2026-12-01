@@ -169,9 +169,9 @@ function render() {
   const s = state;
   const fm = s.fileMode;
   setText($('version'), s.version);
-  setText($('mode'), fm ? 'File tracing: on' : 'File tracing: off');
+  setText($('mode'), fm ? 'File tracing: on' : 'File tracing: not in use');
   $('mode').dataset.tip = fm ? 'WriteWatch is recording which files programs write to.'
-    : 'Files cannot be shown. Rates and warnings use All I/O, which includes writes that may not go to disk.';
+    : 'File data is off or cannot be trusted, so file totals are hidden. Rates and warnings use All I/O, which includes writes that may not go to disk.';
   setText($('rule'), s.threshold > 0 ? `Warn at ${s.threshold} GB/hour for ${s.sustain}` : 'Warnings are off');
   $('rule').dataset.tip = 'A warning needs writing that continues. A short burst does not count. The console window also beeps.';
   setText($('running'), 'Running ' + (s.runningSeconds < 60 ? s.runningSeconds + ' s' : Math.floor(s.runningSeconds / 60) + ' min'));

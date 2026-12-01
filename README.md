@@ -25,8 +25,10 @@ of that period reached at least half of it. A short burst does not warn.
 - All I/O is a different Windows counter; the columns need not add up.
 - Programs with the same exe name are added together. Very short-lived
   processes may show as a process number or be missed by All I/O.
-- If file tracing cannot start, rates and warnings use All I/O, which can
-  include writes that do not go to disk.
+- If file tracing cannot start, stops, receives unreadable write events, or
+  receives none while programs are writing, WriteWatch says so, and rates and
+  warnings use All I/O, which can include writes that do not go to disk. These
+  checks cannot detect every kind of missing or wrong data.
 
 ## Privacy and security
 - No telemetry. WriteWatch makes no internet connections itself.
@@ -35,7 +37,12 @@ of that period reached at least half of it. A short burst does not warn.
 - The interface listens on this PC only (127.0.0.1), behind a random address
   made for each run. Do not share that address while WriteWatch runs; it also
   stays in browser history, but stops working when WriteWatch closes.
-- WriteWatch runs as administrator. It asks Explorer to open the browser so the
+- WriteWatch runs as administrator and tries to enable the Windows
+  **SeDebugPrivilege**. This powerful permission allows a program to open other
+  processes, including system processes. WriteWatch uses it so it can open them
+  for limited queries (I/O counters, start time and exe path). The code is in
+  `platform_windows.go`.
+- WriteWatch asks Explorer to open the browser so the
   browser does not inherit those rights.
 - History is off by default. `-history` saves CSV files, including file paths,
   in `%LocalAppData%\WriteWatch`.
@@ -55,6 +62,14 @@ If a killed run leaves tracing active: `logman stop WriteWatch-Files -ets`
 
 ## Build
     ./build.sh
-On Windows: `go build -trimpath -o writewatch.exe .`
+`-buildvcs=false` leaves Git details out, so a clone and a plain source folder
+build the same file with the same Go version.
+
+On Windows (PowerShell):
+
+    $env:CGO_ENABLED="0"
+    go build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" -o writewatch.exe .
+
+Releases are built with Go 1.24.7.
 
 `test-writes.ps1` writes at a known rate so you can check the warnings.

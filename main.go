@@ -13,9 +13,15 @@ import (
 	"time"
 )
 
-const version = "1.0.2"
+const version = "1.0.3"
 
 const interval = 5 * time.Second
+
+// imageKey identifies a process; the creation time guards against PID reuse.
+type imageKey struct {
+	pid     uint32
+	created int64
+}
 
 func main() {
 	window := flag.Duration("window", 5*time.Minute, "rolling window used for the GB/hour rate")
@@ -107,6 +113,10 @@ func run(window, sustain time.Duration, alert float64, files, browser, keepHisto
 	go func() { serveErr <- web.Serve(listener) }()
 	defer web.Close()
 
+	traceStart := time.Now()
+	var ioPeak uint64 // All I/O written since tracing started
+	firstIO := map[imageKey]uint64{}
+	lastProblem := false
 	round := func() error {
 		samples, denied, err := snapshot()
 		if err != nil {
@@ -118,7 +128,32 @@ func run(window, sustain time.Duration, alert float64, files, browser, keepHisto
 		}
 		switch {
 		case trace != nil && trace.Err() == nil:
-			r.Tracing, r.Writes = true, trace.agg.Drain()
+			r.Writes = trace.agg.Drain()
+			var ioTotal uint64
+			for _, s := range samples {
+				k := imageKey{s.PID, s.Created}
+				base, seen := firstIO[k]
+				if !seen {
+					if s.Created < traceStart.UnixNano() {
+						base = s.Written
+					}
+					firstIO[k] = base
+				}
+				if s.Written > base {
+					ioTotal += s.Written - base
+				}
+			}
+			ioPeak = max(ioPeak, ioTotal) // never goes down when processes exit
+			good, bad := trace.agg.counts(0), trace.agg.counts(2)
+			ok, why := traceHealth(good, bad, ioPeak, time.Since(traceStart))
+			r.Tracing = ok
+			if !ok {
+				r.Notices = append(r.Notices, why)
+				if !lastProblem {
+					fmt.Println("\aWARNING:", why)
+				}
+			}
+			lastProblem = !ok
 			if lost := trace.Lost(); lost > 0 {
 				r.Notices = append(r.Notices, fmt.Sprintf("File tracing lost data (%d events or buffers), so file totals are too low.", lost))
 			}

@@ -13,11 +13,6 @@ var (
 	procConsoleList = kernel32.NewProc("GetConsoleProcessList")
 )
 
-type imageKey struct {
-	pid     uint32
-	created int64
-}
-
 var imageCache = map[imageKey]string{}
 
 // imagePaths returns the full exe path for each process that allows it.

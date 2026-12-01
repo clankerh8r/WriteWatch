@@ -81,6 +81,7 @@ type Engine struct {
 	ids         map[string]int // path -> id
 	paths       map[int]string // id -> path; the only paths that may be hashed
 	nextID      int
+	usedFiles   bool // basis of the previous round's rates
 	warnings    []Warning
 	IOLog, FLog *history
 }
@@ -194,9 +195,14 @@ func (e *Engine) Step(r Round) []Warning {
 		rows = fileRows
 	}
 
+	// After switching between file writes and All I/O, warn about everything
+	// that counts as sustained on the new basis.
+	switched := r.Tracing != e.usedFiles
+	e.usedFiles = r.Tracing
+
 	var fresh []Warning
 	for _, row := range rows {
-		if row.NewWarn {
+		if row.NewWarn || (switched && row.Sustained) {
 			w := Warning{Time: r.Now.Format("15:04:05"), Program: row.Name}
 			if top := e.totals.Top(row.Name, 1); r.Tracing && len(top) > 0 {
 				w.File = top[0].Path
