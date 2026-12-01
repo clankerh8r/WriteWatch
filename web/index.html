@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WriteWatch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><h1>WriteWatch</h1><span id="version"></span></div>
+  <div class="meta">
+    <span id="mode" class="hint" tabindex="0"></span>
+    <span id="rule" class="hint" tabindex="0"></span>
+    <span id="running"></span>
+    <button id="quit" type="button" data-tip="Stops monitoring and closes WriteWatch.">Stop WriteWatch</button>
+  </div>
+</header>
+<main>
+  <div id="notices" role="status"></div>
+  <section id="warnings" hidden><h2>Warnings</h2><ul></ul></section>
+  <div class="table">
+    <div class="grid head" id="head"></div>
+    <div id="rows"></div>
+    <p id="empty">Waiting for the first readings…</p>
+  </div>
+  <p class="note">Hover over underlined headings, names or statuses for an explanation. Hover over a row to look it up.
+  Rates appear after one minute. A browser in the list includes this page and your other tabs.</p>
+</main>
+<dialog id="lookup" aria-labelledby="lookup-title">
+  <h2 id="lookup-title"></h2>
+  <p id="lookup-text"></p>
+  <div id="lookup-choices"></div>
+  <code id="lookup-url"></code>
+  <div class="buttons">
+    <a id="lookup-open" target="_blank" rel="noopener noreferrer" hidden></a>
+    <button id="lookup-close" type="button">Close</button>
+  </div>
+</dialog>
+<div id="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
