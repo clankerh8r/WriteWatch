@@ -3,6 +3,10 @@
 A free, open-source (MIT) Windows tool that shows which programs are writing to
 files, which files, and warns when a program keeps writing heavily.
 
+## Download
+Get the Windows zip from the [Releases page](https://github.com/clankerh8r/WriteWatch/releases).
+This is an early test version.
+
 ## Use
 1. Double-click `writewatch.exe` and approve the administrator prompt.
 2. The interface opens in your browser. Keep the console window open.
